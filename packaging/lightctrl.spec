@@ -1,6 +1,6 @@
 Name:           lightctrl
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Material Design 3 controller for TP-Link Tapo L900 RGB light strips
 
 License:        MIT
@@ -29,6 +29,17 @@ Requires:       hicolor-icon-theme
 # Optional: wallpaper palette extraction
 Suggests:       matugen
 
+# python-kasa, asyncclick, and mashumaro are not packaged in Fedora and are
+# bundled from Source1 under /usr/lib/lightctrl/vendor instead (see prep/install
+# sections below). Suppress the auto-generated python3dist() requirements for
+# the bundled wheels so dnf never asks Fedora for packages it cannot provide.
+# Their dependency tree that the system must provide (aiohttp, cryptography,
+# typing-extensions) is covered by the explicit Requires above. Note: keep this
+# pattern free of backslash escapes - rpm 6 eats lone backslashes in macro
+# bodies and the filter then silently stops matching (rich "(a with b)"
+# requirements included).
+%global __requires_exclude python-kasa|asyncclick|mashumaro
+
 %description
 lightctrl is a desktop-environment-independent PySide6 and QML desktop
 application following Google's Material Design 3 guidelines to control a
@@ -47,6 +58,12 @@ packages and vendors only the pure-Python wheels absent from base Fedora
 %autosetup
 mkdir -p vendor-wheels
 tar -xzf %{SOURCE1} -C vendor-wheels
+
+# python-kasa is bundled into /usr/lib/lightctrl/vendor by this spec because Fedora
+# does not package it. Remove it from the wheel metadata so the RPM does not carry
+# an unresolvable python3dist(python-kasa) requirement and "pip check" stays clean
+# on installed systems (the vendored kasa is not visible to pip in site-packages).
+sed -i '/python-kasa/d' pyproject.toml
 
 %build
 %pyproject_wheel
@@ -74,6 +91,12 @@ done
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{name}.metainfo.xml
 
+# Verify the bundled wheels are installed and pip-visible under the vendor dir,
+# satisfy the supported python-kasa range, and that the app package (whose
+# entry point prepends the vendor dir to sys.path) imports cleanly.
+PYTHONPATH="%{buildroot}%{python3_sitelib}:%{buildroot}%{_prefix}/lib/%{name}/vendor" \
+%{python3} -c "import importlib.metadata as m; import lightctrl; kasa = m.version('python-kasa'); assert kasa >= '0.10' and not kasa.startswith('1'); m.version('asyncclick'); m.version('mashumaro'); print('vendored wheels OK: python-kasa', kasa)"
+
 %files
 %doc README.md
 %{_bindir}/%{name}
@@ -86,5 +109,10 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{name}.met
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Wed Dec 30 2026 indx0 <l0rmin@yandex.com> - 0.1.0-2
+- Make the RPM installable without python-kasa from Fedora: strip python-kasa
+  from the wheel metadata, filter the auto-generated python3dist(python-kasa)
+  requirement, and verify the bundled wheels in %check
+
 * Wed Dec 30 2026 indx0 <l0rmin@yandex.com> - 0.1.0-1
 - Initial Fedora 44-45 package with bundled MD3 SVG icons, app icon, and vendored python-kasa wheels

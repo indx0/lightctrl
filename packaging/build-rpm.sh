@@ -30,12 +30,22 @@ tar -C "${WORK_DIR}" -czf "${RPMBUILD_DIR}/SOURCES/${NAME}-${VERSION}.tar.gz" "$
 echo "==> Downloading pure-Python wheels absent from Fedora 44-45 base repos"
 WHEEL_DIR="${WORK_DIR}/vendor-wheels"
 mkdir -p "${WHEEL_DIR}"
-# Download only the wheels missing from Fedora 44-45 base repos.
+# Download only the wheels missing from Fedora 44-45 base repos, pinned to the
+# exact versions locked in uv.lock so the RPM bundles what development tested.
 # System packages provide aiohttp, cryptography, typing-extensions, PySide6, and Qt6.
-"${SYS_PYTHON}" -m pip download --no-deps --only-binary=:all: -d "${WHEEL_DIR}" \
-    "python-kasa>=0.10,<1" \
-    "asyncclick>=8.1" \
-    "mashumaro>=3.10"
+mapfile -t VENDOR_PINS < <("${SYS_PYTHON}" -c '
+import sys, tomllib, pathlib
+lock = tomllib.loads(pathlib.Path(sys.argv[1]).read_text())
+wanted = {"python-kasa", "asyncclick", "mashumaro"}
+for entry in lock["package"]:
+    if entry["name"] in wanted:
+        print(entry["name"] + "==" + entry["version"])
+' "${ROOT_DIR}/uv.lock")
+if (( ${#VENDOR_PINS[@]} != 3 )); then
+    echo "Error: expected python-kasa, asyncclick, and mashumaro in uv.lock" >&2
+    exit 1
+fi
+"${SYS_PYTHON}" -m pip download --no-deps --only-binary=:all: -d "${WHEEL_DIR}" "${VENDOR_PINS[@]}"
 tar -C "${WHEEL_DIR}" -czf "${RPMBUILD_DIR}/SOURCES/${NAME}-vendor-wheels-${VERSION}.tar.gz" .
 
 cp -a "${ROOT_DIR}/packaging/${NAME}.spec" "${RPMBUILD_DIR}/SPECS/${NAME}.spec"
