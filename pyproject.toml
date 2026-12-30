@@ -1,0 +1,20 @@
+[project]
+name = "lightctrl"
+version = "0.1.0"
+description = "DE-independent PySide6 + QML Material Design 3 controller for TP-Link Tapo L900 RGB light strips"
+readme = "README.md"
+authors = [
+    { name = "indx0", email = "l0rmin@yandex.com" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "pyside6>=6.8",
+    "python-kasa>=0.10,<1",
+]
+
+[project.scripts]
+lightctrl = "lightctrl:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"

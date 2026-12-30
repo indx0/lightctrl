@@ -1,0 +1,2 @@
+module theme
+singleton MD3 1.0 MD3.qml

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=lightctrl
+GenericName=Tapo L900 Light Controller
+Comment=Material Design 3 controller for TP-Link Tapo L900 RGB light strips
+Exec=lightctrl
+Icon=lightctrl
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=tapo;l900;rgb;light;strip;led;matugen;
+StartupWMClass=lightctrl

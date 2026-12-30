@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.indx0.lightctrl</id>
+  <name>lightctrl</name>
+  <summary>Control TP-Link Tapo L900 RGB light strips</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.indx0">
+    <name>indx0</name>
+  </developer>
+  <url type="homepage">https://github.com/indx0/lightctrl</url>
+  <description>
+    <p>
+      lightctrl is a desktop-environment-independent PySide6 and QML application
+      following Material Design 3 to control a TP-Link Tapo L900 RGB light strip
+      over the local network.
+    </p>
+    <ul>
+      <li>Toggle power, adjust brightness, and pick colors with an HSV wheel, hex input, or presets.</li>
+      <li>Extract Material Design 3 palettes from wallpaper images using matugen.</li>
+      <li>Supports System, Light, and Dark themes across Linux desktop environments.</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">lightctrl.desktop</launchable>
+  <provides>
+    <binary>lightctrl</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-30"/>
+  </releases>
+</component>
