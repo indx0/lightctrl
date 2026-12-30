@@ -41,7 +41,7 @@ INSTALL_INSTRUCTIONS = (
     "Install matugen to extract color palettes from wallpaper images:\n"
     "• Cargo: cargo install matugen\n"
     "• Arch / AUR: pacman -S matugen (or paru -S matugen)\n"
-    "• Fedora / Copr: sudo dnf copr enable solopasha/hyprland && sudo dnf install matugen\n"
+    "• Fedora / Copr: sudo dnf copr enable duxlabs/dux-repo && sudo dnf install matugen\n"
     "• Nix: nix profile install nixpkgs#matugen"
 )
 

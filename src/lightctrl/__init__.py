@@ -1,4 +1,4 @@
-"""Tapo L900 RGB light strip controller using PySide6, QML, and Material Design 3."""
+"""Material Design 3 desktop controller for TP-Link Tapo L900 RGB light strips."""
 
 from pathlib import Path
 import sys

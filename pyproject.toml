@@ -1,8 +1,9 @@
 [project]
 name = "lightctrl"
 version = "0.1.0"
-description = "DE-independent PySide6 + QML Material Design 3 controller for TP-Link Tapo L900 RGB light strips"
+description = "Material Design 3 desktop controller for TP-Link Tapo L900 RGB light strips"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "indx0", email = "l0rmin@yandex.com" }
 ]

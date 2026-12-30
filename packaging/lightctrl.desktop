@@ -2,7 +2,7 @@
 Type=Application
 Name=lightctrl
 GenericName=Tapo L900 Light Controller
-Comment=Material Design 3 controller for TP-Link Tapo L900 RGB light strips
+Comment=Controller for TP-Link Tapo L900
 Exec=lightctrl
 Icon=lightctrl
 Terminal=false

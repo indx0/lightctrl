@@ -24,7 +24,7 @@ trap 'rm -rf "${WORK_DIR}"' EXIT
 echo "==> Packaging ${NAME}-${VERSION}.tar.gz"
 STAGE_DIR="${WORK_DIR}/${NAME}-${VERSION}"
 mkdir -p "${STAGE_DIR}"
-cp -a "${ROOT_DIR}/pyproject.toml" "${ROOT_DIR}/README.md" "${ROOT_DIR}/src" "${ROOT_DIR}/tests" "${ROOT_DIR}/packaging" "${STAGE_DIR}/"
+cp -a "${ROOT_DIR}/pyproject.toml" "${ROOT_DIR}/README.md" "${ROOT_DIR}/LICENSE" "${ROOT_DIR}/src" "${ROOT_DIR}/tests" "${ROOT_DIR}/packaging" "${STAGE_DIR}/"
 tar -C "${WORK_DIR}" -czf "${RPMBUILD_DIR}/SOURCES/${NAME}-${VERSION}.tar.gz" "${NAME}-${VERSION}"
 
 echo "==> Downloading pure-Python wheels absent from Fedora 44-45 base repos"

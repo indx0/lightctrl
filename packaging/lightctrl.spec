@@ -41,9 +41,8 @@ Suggests:       matugen
 %global __requires_exclude python-kasa|asyncclick|mashumaro
 
 %description
-lightctrl is a desktop-environment-independent PySide6 and QML desktop
-application following Google's Material Design 3 guidelines to control a
-TP-Link Tapo L900 RGB light strip over the local network via python-kasa.
+lightctrl is a Material Design 3 desktop application to control a TP-Link Tapo
+L900 RGB light strip over the local network via python-kasa.
 
 It supports System, Light, and Dark themes, bundled MD3 vector icons,
 safe single-request color/power updates, and optional wallpaper color
@@ -99,6 +98,7 @@ PYTHONPATH="%{buildroot}%{python3_sitelib}:%{buildroot}%{_prefix}/lib/%{name}/ve
 
 %files
 %doc README.md
+%license LICENSE
 %{_bindir}/%{name}
 %{python3_sitelib}/%{name}/
 %{python3_sitelib}/%{name}-%{version}.dist-info/
