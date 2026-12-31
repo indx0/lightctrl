@@ -26,6 +26,7 @@ from lightctrl.device import (
 )
 from lightctrl.matugen import (
     INSTALL_INSTRUCTIONS,
+    INSTALL_METHODS,
     SCHEME_TYPES,
     MatugenError,
     MatugenNotInstalledError,
@@ -384,6 +385,10 @@ class WallpaperController(QObject):
     def installInstructions(self) -> str:
         return INSTALL_INSTRUCTIONS
 
+    @Property("QVariantList", constant=True)
+    def installMethods(self) -> list[dict[str, str]]:
+        return [dict(item) for item in INSTALL_METHODS]
+
     @Property(str, notify=imageChanged)
     def imagePath(self) -> str:
         return self._image_path
@@ -463,6 +468,12 @@ class WallpaperController(QObject):
             self.matugenChanged.emit()
         if available and self._image_path and Path(self._image_path).is_file():
             self.extract()
+
+    @Slot(str)
+    def copyToClipboard(self, text: str) -> None:
+        clipboard = QGuiApplication.clipboard()
+        if clipboard is not None:
+            clipboard.setText(text)
 
     @Slot(str)
     def selectImage(self, url_or_path: str) -> None:

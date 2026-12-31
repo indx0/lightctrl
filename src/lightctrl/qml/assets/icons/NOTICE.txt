@@ -2,3 +2,7 @@ Icons in this directory are Google Material Symbols Rounded (24px)
 from https://github.com/google/material-design-icons
 Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
+
+Distro logos (distro_*.svg) are from Simple Icons
+https://github.com/simple-icons/simple-icons
+Licensed under CC0-1.0 (individual trademarks remain with their owners).

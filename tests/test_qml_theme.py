@@ -159,10 +159,112 @@ MD3Card {
             "ip",
             "mail",
             "lock",
+            "window_minimize",
+            "window_maximize",
+            "window_restore",
+            "window_close",
+            "terminal",
+            "open_in_new",
+            "distro_fedora",
+            "distro_arch",
+            "distro_ubuntu",
+            "distro_nix",
         }
         present = {p.stem for p in icons_dir.glob("*.svg")}
         missing = required - present
         self.assertFalse(missing, f"Missing bundled MD3 icons: {sorted(missing)}")
+
+    def test_window_controls_instantiate(self) -> None:
+        from lightctrl.icons import Md3IconProvider
+
+        for mode in ("dark", "light"):
+            engine, _theme = self._create_engine(mode)
+            engine.addImageProvider("md3icon", Md3IconProvider(qml_root() / "assets" / "icons"))
+            comp = QQmlComponent(engine)
+            comp.setData(
+                b"""
+import QtQuick
+import "components"
+WindowControls {
+    maximized: false
+    windowActive: true
+}
+""",
+                QUrl.fromLocalFile(str(qml_root() / "Main.qml")),
+            )
+            obj = comp.create()
+            self.assertFalse(comp.isError(), f"WindowControls QML error ({mode}): {comp.errors()}")
+            self.assertIsNotNone(obj)
+            obj.setProperty("maximized", True)
+            obj.setProperty("windowActive", False)
+            self.assertTrue(obj.property("maximized"))
+            self.assertFalse(obj.property("windowActive"))
+            self.assertGreater(float(obj.property("implicitWidth")), 80.0)
+            del obj, comp, engine
+
+    def test_titlebar_and_resize_edges_instantiate(self) -> None:
+        from lightctrl.icons import Md3IconProvider
+
+        engine, _theme = self._create_engine("dark")
+        engine.addImageProvider("md3icon", Md3IconProvider(qml_root() / "assets" / "icons"))
+        comp = QQmlComponent(engine)
+        comp.setData(
+            b"""
+import QtQuick
+import QtQuick.Window
+import "components"
+Window {
+    id: win
+    width: 800
+    height: 600
+    visible: false
+    flags: Qt.Window | Qt.FramelessWindowHint
+
+    WindowTitleBar {
+        id: bar
+        width: win.width
+        targetWindow: win
+        title: "Main"
+        topLeftCornerRadius: 0
+        topRightCornerRadius: 12
+
+        ConnectionStatusPill {
+            connected: true
+            configured: true
+            busy: false
+            alias: "Desk Strip"
+        }
+    }
+
+    ResizeEdges {
+        id: edges
+        anchors.fill: parent
+        targetWindow: win
+    }
+}
+""",
+            QUrl.fromLocalFile(str(qml_root() / "Main.qml")),
+        )
+        obj = comp.create()
+        self.assertFalse(comp.isError(), f"WindowTitleBar/ResizeEdges QML error: {comp.errors()}")
+        self.assertIsNotNone(obj)
+        del obj, comp, engine
+
+    def test_main_qml_loads_without_errors(self) -> None:
+        from PySide6.QtCore import Qt
+        from lightctrl.app import create_app
+
+        _app, engine = create_app([])
+        roots = engine.rootObjects()
+        self.assertEqual(len(roots), 1, "Main.qml failed to produce a root ApplicationWindow")
+        win = roots[0]
+        flags = win.flags()
+        self.assertTrue(bool(flags & Qt.WindowType.FramelessWindowHint), "Expected FramelessWindowHint on Main window")
+        self.assertEqual(win.property("color").alpha(), 0, "Expected transparent ApplicationWindow background for rounded CSD corners")
+        worker = engine._lightctrl_refs[0]  # type: ignore[attr-defined]
+        worker.stop()
+        win.close()
+        del win, roots, engine
 
 
 if __name__ == "__main__":
