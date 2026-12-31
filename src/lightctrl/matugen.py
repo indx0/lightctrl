@@ -37,11 +37,36 @@ ROLE_LABELS: tuple[tuple[str, str], ...] = (
     ("tertiary_fixed", "Tertiary Fixed"),
 )
 
+INSTALL_METHODS: tuple[dict[str, str], ...] = (
+    {
+        "label": "Fedora",
+        "hint": "Copr · dux-repo",
+        "command": "sudo dnf copr enable duxlabs/dux-repo && sudo dnf install matugen",
+        "icon": "distro_fedora",
+    },
+    {
+        "label": "Ubuntu",
+        "hint": "PPA · dux-repo",
+        "command": "sudo add-apt-repository ppa:duxlabs/dux-repo && sudo apt install matugen",
+        "icon": "distro_ubuntu",
+    },
+    {
+        "label": "Arch / CachyOS",
+        "command": "sudo pacman -S matugen",
+        "icon": "distro_arch",
+    },
+    {
+        "label": "Nix",
+        "command": "nix profile install nixpkgs#matugen",
+        "icon": "distro_nix",
+    },
+)
+
 INSTALL_INSTRUCTIONS = (
     "Install matugen to extract color palettes from wallpaper images:\n"
-    "• Cargo: cargo install matugen\n"
-    "• Arch / AUR: pacman -S matugen (or paru -S matugen)\n"
-    "• Fedora / Copr: sudo dnf copr enable duxlabs/dux-repo && sudo dnf install matugen\n"
+    "• Fedora (dux-repo): sudo dnf copr enable duxlabs/dux-repo && sudo dnf install matugen\n"
+    "• Ubuntu (dux-repo): sudo add-apt-repository ppa:duxlabs/dux-repo && sudo apt install matugen\n"
+    "• Arch / CachyOS: sudo pacman -S matugen\n"
     "• Nix: nix profile install nixpkgs#matugen"
 )
 

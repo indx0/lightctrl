@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import QtQuick.Layouts
+import QtQuick.Effects
 import theme
 import "../components"
 
@@ -12,7 +13,7 @@ Flickable {
 
     clip: true
     contentWidth: width
-    contentHeight: contentColumn.implicitHeight + MD3.spaceXl * 2
+    contentHeight: contentColumn.implicitHeight + MD3.spaceLg + MD3.spaceXl
     boundsBehavior: Flickable.StopAtBounds
 
     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
@@ -29,45 +30,120 @@ Flickable {
         id: contentColumn
         width: Math.min(root.width - MD3.spaceXl * 2 - 8, 780)
         x: (root.width - width) / 2
-        y: MD3.spaceXs
+        y: MD3.spaceLg
         spacing: MD3.spaceLg
 
-        // Missing matugen state
+        // Missing matugen hero state
         MD3Card {
             Layout.fillWidth: true
             visible: !wallpaperController.matugenAvailable
             variant: "low"
-            padding: 20
-            spacing: MD3.spaceMd
+            padding: 22
+            spacing: 10
 
-            MD3Banner {
-                Layout.fillWidth: true
-                severity: "warning"
-                message: "matugen is not installed or not found in your PATH. Install it to extract colors from wallpaper images."
-            }
+            Item {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 76
+                Layout.preferredHeight: 76
 
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: installText.implicitHeight + 24
-                radius: MD3.shapeMd
-                color: MD3.surfaceContainer
-                border.width: 1
-                border.color: MD3.outlineVariant
-
-                Text {
-                    id: installText
+                Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 12
-                    text: wallpaperController.installInstructions
-                    color: MD3.textOnSurface
-                    font.pixelSize: MD3.textBody
-                    wrapMode: Text.WordWrap
-                    lineHeight: 1.4
+                    radius: width / 2
+                    color: MD3.primaryContainer
+                    opacity: 0.45
+                }
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 58
+                    height: 58
+                    radius: width / 2
+                    color: MD3.primaryContainer
+                    border.width: 1
+                    border.color: MD3.primary
+
+                    MD3Icon {
+                        anchors.centerIn: parent
+                        name: "palette"
+                        size: 28
+                        color: MD3.textOnPrimaryContainer
+                    }
+                }
+
+                // Small sparkle badge on top-right of icon orb
+                Rectangle {
+                    width: 24
+                    height: 24
+                    radius: 12
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    color: MD3.secondaryContainer
+                    border.width: 2
+                    border.color: MD3.surfaceContainerLow
+
+                    MD3Icon {
+                        anchors.centerIn: parent
+                        name: "sparkle"
+                        size: 13
+                        color: MD3.textOnSecondaryContainer
+                    }
                 }
             }
 
-            RowLayout {
+            // Optional status pill
+            Rectangle {
+                Layout.alignment: Qt.AlignHCenter
+                radius: MD3.shapeFull
+                implicitHeight: 26
+                implicitWidth: missingBadgeRow.implicitWidth + 20
+                color: MD3.warningContainer
+
+                RowLayout {
+                    id: missingBadgeRow
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    MD3Icon {
+                        name: "warning"
+                        size: 14
+                        color: MD3.textOnWarningContainer
+                    }
+
+                    Text {
+                        text: "matugen not found in PATH"
+                        color: MD3.textOnWarningContainer
+                        font.pixelSize: MD3.textCaption
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
+
+            Text {
                 Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: "Wallpaper themes unavailable"
+                color: MD3.textOnSurface
+                font.pixelSize: 22
+                font.weight: Font.DemiBold
+            }
+
+            Text {
+                id: missingSubtitle
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Math.min(parent.width, 520)
+                horizontalAlignment: Text.AlignHCenter
+                text: "Install matugen (optional) to extract Material Design 3 color palettes from your wallpaper and apply them to both your light strip and app theme."
+                color: MD3.textOnSurfaceVariant
+                font.pixelSize: MD3.textBody
+                wrapMode: Text.WordWrap
+                lineHeight: 1.3
+            }
+
+            Item { Layout.preferredHeight: 4 }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: MD3.spaceSm
 
                 MD3Button {
                     text: "Check Again"
@@ -75,7 +151,186 @@ Flickable {
                     variant: "filled"
                     onClicked: wallpaperController.checkMatugen()
                 }
-                Item { Layout.fillWidth: true }
+
+                MD3Button {
+                    text: "View on GitHub"
+                    iconName: "open_in_new"
+                    variant: "tonal"
+                    onClicked: Qt.openUrlExternally("https://github.com/InioX/matugen")
+                }
+            }
+        }
+
+        // Copyable install commands card
+        MD3Card {
+            Layout.fillWidth: true
+            visible: !wallpaperController.matugenAvailable
+            variant: "low"
+            padding: 18
+            spacing: 10
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+
+                MD3Icon {
+                    name: "terminal"
+                    size: 20
+                    color: MD3.primary
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "Install matugen"
+                    color: MD3.textOnSurface
+                    font.pixelSize: MD3.textTitle
+                    font.weight: Font.DemiBold
+                }
+
+                Text {
+                    text: "Click to copy"
+                    color: MD3.textOnSurfaceVariant
+                    font.pixelSize: MD3.textCaption
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 6
+
+                Repeater {
+                    model: wallpaperController.installMethods
+
+                    Rectangle {
+                        id: cmdRow
+                        required property var modelData
+                        property bool copied: false
+
+                        Layout.fillWidth: true
+                        implicitHeight: Math.max(48, cmdContent.implicitHeight + 14)
+                        radius: MD3.shapeMd
+                        color: cmdCopyArea.containsMouse ? MD3.surfaceContainerHigh : MD3.surfaceContainer
+                        border.width: 1
+                        border.color: cmdRow.copied ? MD3.success : MD3.outlineVariant
+
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on border.color { ColorAnimation { duration: 140 } }
+
+                        Timer {
+                            id: copiedTimer
+                            interval: 1500
+                            onTriggered: cmdRow.copied = false
+                        }
+
+                        RowLayout {
+                            id: cmdContent
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 12
+
+                            Rectangle {
+                                Layout.preferredWidth: 34
+                                Layout.preferredHeight: 34
+                                radius: 10
+                                color: MD3.secondaryContainer
+
+                                MD3Icon {
+                                    anchors.centerIn: parent
+                                    name: cmdRow.modelData.icon || "terminal"
+                                    size: 18
+                                    color: MD3.textOnSecondaryContainer
+                                }
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 2
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+
+                                    Text {
+                                        text: cmdRow.modelData.label
+                                        color: MD3.textOnSurface
+                                        font.pixelSize: MD3.textLabel
+                                        font.weight: Font.DemiBold
+                                    }
+
+                                    Text {
+                                        visible: (cmdRow.modelData.hint || "").length > 0
+                                        text: cmdRow.modelData.hint || ""
+                                        color: MD3.textOnSurfaceVariant
+                                        font.pixelSize: MD3.textCaption
+                                    }
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: cmdRow.modelData.command
+                                    color: MD3.textOnSurfaceVariant
+                                    font.family: "monospace"
+                                    font.pixelSize: 12
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.preferredWidth: 32
+                                Layout.preferredHeight: 32
+                                radius: 16
+                                color: cmdRow.copied
+                                       ? MD3.successContainer
+                                       : (cmdCopyArea.containsMouse ? MD3.surfaceContainerHighest : "transparent")
+
+                                Behavior on color { ColorAnimation { duration: 120 } }
+
+                                MD3Icon {
+                                    anchors.centerIn: parent
+                                    name: cmdRow.copied ? "check" : "copy"
+                                    size: 16
+                                    color: cmdRow.copied ? MD3.textOnSuccessContainer : MD3.textOnSurfaceVariant
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: cmdCopyArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                wallpaperController.copyToClipboard(cmdRow.modelData.command)
+                                cmdRow.copied = true
+                                copiedTimer.restart()
+                            }
+                        }
+
+                        ToolTip.visible: cmdCopyArea.containsMouse
+                        ToolTip.delay: 400
+                        ToolTip.text: cmdRow.copied ? "Copied!" : "Copy command"
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                MD3Icon {
+                    name: "info"
+                    size: 15
+                    color: MD3.textOnSurfaceVariant
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "After installing, click Check Again above (or restart lightctrl if you updated your PATH)."
+                    color: MD3.textOnSurfaceVariant
+                    font.pixelSize: MD3.textCaption
+                    wrapMode: Text.WordWrap
+                }
             }
         }
 

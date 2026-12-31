@@ -9,7 +9,7 @@ Flickable {
 
     clip: true
     contentWidth: width
-    contentHeight: contentColumn.implicitHeight + MD3.spaceXl * 2
+    contentHeight: contentColumn.implicitHeight + MD3.spaceLg + MD3.spaceXl
     boundsBehavior: Flickable.StopAtBounds
 
     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
@@ -18,7 +18,7 @@ Flickable {
         id: contentColumn
         width: Math.min(root.width - MD3.spaceXl * 2 - 8, 780)
         x: (root.width - width) / 2
-        y: MD3.spaceXs
+        y: MD3.spaceLg
         spacing: MD3.spaceLg
 
         // Appearance card
